@@ -1,0 +1,289 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-cine px-4">
+
+  <a
+    class="navbar-brand logo"
+    (click)="abrirSecao('home')"
+  >
+    CineAPI
+  </a>
+
+  <span class="brand-tag">
+    cinema collection
+  </span>
+
+  <div class="navbar-nav ms-auto">
+
+      <button
+        class="nav-link btn btn-link"
+        type="button"
+        (click)="abrirSecao('home')"
+        [class.active]="secaoAtual === 'home'"
+      >
+        Home
+      </button>
+
+      <button
+        class="nav-link btn btn-link"
+        type="button"
+        (click)="abrirSecao('em-alta')"
+        [class.active]="secaoAtual === 'em-alta'"
+      >
+        Em Alta
+      </button>
+
+      <button
+        class="nav-link btn btn-link"
+        type="button"
+        (click)="abrirSecao('melhor-avaliados')"
+        [class.active]="secaoAtual === 'melhor-avaliados'"
+      >
+        Melhor Avaliados
+      </button>
+
+  </div>
+
+</nav>
+
+<main class="container home-page py-5">
+
+  <section class="hero-content text-center mb-5">
+
+    <div class="hero-kicker">
+      <span class="hero-kicker-dot"></span>
+      catálogo, pesquisa e detalhes em um só lugar
+    </div>
+
+    <h1 class="titulo">
+      CineAPI
+    </h1>
+
+    <p class="descricao">
+      Uma vitrine cinematográfica construída em Angular para explorar lançamentos,
+      ver os mais populares e abrir detalhes com trailer e streaming de forma fluida.
+    </p>
+
+    <div class="hero-chips">
+      <span>Angular</span>
+      <span>TMDB API</span>
+      <span>Trailers</span>
+      <span>Streaming</span>
+    </div>
+
+  </section>
+
+  <section class="search-shell mb-5">
+
+    <input
+      type="text"
+      class="form-control pesquisa"
+      placeholder="Pesquisar filme..."
+      [(ngModel)]="textoPesquisa"
+      (keyup)="pesquisarFilme()"
+    >
+
+  </section>
+
+  <section class="filmes-grid">
+
+    <div
+      class="filme-card-wrapper"
+      *ngFor="let filme of filmes"
+    >
+
+      <article class="card-filme h-100">
+
+        <div class="poster-wrap">
+
+          <img
+            [src]="'https://image.tmdb.org/t/p/w500' + filme.poster_path"
+            class="imagem-filme"
+          >
+
+          <div class="poster-glow"></div>
+
+        </div>
+
+        <div class="card-body-filme">
+
+          <div class="card-meta">
+            <span class="card-pill">Popular</span>
+            <span class="card-rating">⭐ {{ filme.vote_average | number:'1.1-1' }}</span>
+          </div>
+
+          <h5 class="titulo-filme">
+            {{ filme.title }}
+          </h5>
+
+          <p class="nota">
+            Clique para abrir a ficha completa, trailer e onde assistir.
+          </p>
+
+          <button
+            class="btn btn-cine w-100"
+            (click)="abrirFilme(filme.id)"
+          >
+            Ver detalhes
+          </button>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</main>
+
+<div
+  class="modal-overlay"
+  *ngIf="modalAberto"
+  (click)="fecharFilme()"
+>
+
+  <div class="modal-dialog modal-dialog-custom" (click)="$event.stopPropagation()">
+
+    <div class="modal-content modal-filme">
+
+      <div class="modal-header border-0">
+
+        <div>
+
+          <p class="modal-kicker">Detalhes do filme</p>
+
+          <h2>
+            {{ filmeSelecionado?.title }}
+          </h2>
+
+        </div>
+
+        <button
+          class="btn-close btn-close-white"
+          (click)="fecharFilme()"
+        ></button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="modal-layout">
+
+          <div class="modal-col-poster">
+
+            <div class="modal-poster-shell">
+
+              <img
+                [src]="'https://image.tmdb.org/t/p/w500' + filmeSelecionado.poster_path"
+                class="img-fluid modal-poster"
+                *ngIf="filmeSelecionado?.poster_path"
+              >
+
+            </div>
+
+          </div>
+
+          <div class="modal-col-content">
+
+            <div class="detail-stats">
+
+              <div class="detail-stat">
+                <span>Nota</span>
+                <strong>⭐ {{ filmeSelecionado?.vote_average | number:'1.1-1' }}</strong>
+              </div>
+
+              <div class="detail-stat">
+                <span>Lançamento</span>
+                <strong>📅 {{ filmeSelecionado?.release_date }}</strong>
+              </div>
+
+            </div>
+
+            <p>
+              {{ filmeSelecionado?.overview }}
+            </p>
+
+            <div class="streaming-section mt-4">
+
+              <h5>
+                Onde assistir:
+              </h5>
+
+              <div class="streaming-list">
+
+                <div *ngFor="let streaming of streamings">
+
+                  <img
+                    [src]="'https://image.tmdb.org/t/p/w200' + streaming.logo_path"
+                    class="streaming-logo"
+                  >
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div
+          class="mt-5 trailer-shell"
+          *ngIf="trailerUrl"
+        >
+
+          <h4 class="mb-3">
+            Trailer
+          </h4>
+
+          <iframe
+            width="100%"
+            height="500"
+            [src]="trailerUrl"
+            frameborder="0"
+            allowfullscreen
+          ></iframe>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<footer class="footer">
+
+  <div class="footer-logo">
+
+    CineAPI
+
+    <p>
+      Um catálogo cinematográfico com foco em descoberta, atmosfera e detalhes.
+    </p>
+
+  </div>
+
+  <div class="footer-links">
+
+    <button type="button" (click)="abrirSecao('home')">
+      Home
+    </button>
+
+    <button type="button" (click)="abrirSecao('em-alta')">
+      Em Alta
+    </button>
+
+    <button type="button" (click)="abrirSecao('melhor-avaliados')">
+      Melhor Avaliados
+    </button>
+
+    <button type="button" (click)="irParaTopo()">
+      Voltar ao Topo
+    </button>
+
+  </div>
+
+</footer>
